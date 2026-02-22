@@ -1,0 +1,230 @@
+{
+  "name": "Social Lead Sync AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Lead Generation Agent",
+        "formDescription": "এই এজেন্টটি ইন্টারনেটের বিভিন্ন সোর্স থেকে বিজনেস লিড কালেক্ট করে। It filters prospects based on your target niche and validates their data, ফলে ম্যানুয়াল লিড হান্টিং-এর ঝামেলা ছাড়াই আপনার sales funnel সবসময় রেডি থাকে।",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What are you looking for?",
+              "placeholder": "searching keyword ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Location",
+              "placeholder": "City / Country",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -336,
+        -32
+      ],
+      "id": "faee7140-35a1-43a5-b4fa-69cfe4b0d4cb",
+      "name": "On form submission",
+      "webhookId": "36833008-8a90-47fa-9efa-be16cc994225"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?token=apify_api_pMjiExAcpmN6zIaeFX7xSEWubG9qF735NYVr",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"focusOnPaidAds\": false,\n    \"forceExactMatch\": false,\n    \"includeIcons\": false,\n    \"includeUnfilteredResults\": false,\n    \"maxPagesPerQuery\": 1,\n    \"maximumLeadsEnrichmentRecords\": 0,\n    \"mobileResults\": false,\n    \"perplexitySearch\": {\n        \"enablePerplexity\": false,\n        \"returnImages\": false,\n        \"returnRelatedQuestions\": false\n    },\n    \"queries\": \"Instagram.com + {{ $json['What are you looking for?'] }} {{ $json.Location }}\",\n    \"resultsPerPage\": 100,\n    \"saveHtml\": false,\n    \"saveHtmlToKeyValueStore\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -144,
+        -32
+      ],
+      "id": "3f8eb35a-831c-449e-82da-3791e2be7a11",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const parseFollowers = (raw) => {\n  if (!raw || typeof raw !== 'string') return null;\n\n  // টেক্সট ক্লিন করা এবং বড় হাতের অক্ষরে রূপান্তর করা\n  const clean = raw.trim().toUpperCase();\n  // সংখ্যা এবং সাফিক্স (K, M, B) আলাদা করার জন্য রেজেক্স (Regex)\n  const match = clean.match(/([\\d.,]+)\\s*([KMB]?)/);\n\n  if (!match) return null;\n\n  // কমা সরিয়ে দিয়ে সংখ্যায় রূপান্তর (এখানে / , /g ব্যবহার করা হয়েছে সব কমা সরানোর জন্য)\n  let number = parseFloat(match[1].replace(/,/g, ''));\n  const multiplier = match[2];\n\n  if (isNaN(number)) return null;\n\n  // সাফিক্স অনুযায়ী গুণ করা\n  switch (multiplier) {\n    case 'K': return Math.round(number * 1000);\n    case 'M': return Math.round(number * 1000000);\n    case 'B': return Math.round(number * 1000000000);\n    default: return Math.round(number);\n  }\n};\n\n// মূল ডাটা প্রসেসিং শুরু\nconst creators = $json[\"organicResults\"];\n\n// প্রতিটি ক্রিয়েটরের ডাটা ম্যাপ করা\nreturn creators.map((creator) => {\n  // টাইটেল থেকে নাম এবং হ্যান্ডেল আলাদা করা (@ সিম্বল ব্যবহার করে)\n  const titleSplit = creator.title ? creator.title.split(\"@\") : [];\n  const name = titleSplit[0]?.trim() || \"Unknown\";\n  const handle = titleSplit[1]?.split(\" \")[0] || \"\";\n\n  const rawFollowers = creator.followersAmount || \"\";\n  const cleanFollowers = parseFollowers(rawFollowers);\n\n  return {\n    json: {\n      Name: name,\n      InstagramHandle: handle,\n      ProfileURL: creator.url || \"\",\n      Description: creator.description || \"\",\n      Followers: cleanFollowers,\n      ChannelName: creator.channelName || \"\",\n      PostType: creator.type || \"\",\n      Position: creator.position || null,\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        -32
+      ],
+      "id": "51298a3b-3a5f-4c17-b255-4b5f8946b876",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1-1dvoYeg2IP2GYYw5bbyEQkk_M1N3vLKf-QGb3ymNHU",
+          "mode": "list",
+          "cachedResultName": "IG Lead Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-1dvoYeg2IP2GYYw5bbyEQkk_M1N3vLKf-QGb3ymNHU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-1dvoYeg2IP2GYYw5bbyEQkk_M1N3vLKf-QGb3ymNHU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "InstagramHandle": "={{ $json.InstagramHandle }}",
+            "ProfileURL": "={{ $json.ProfileURL }}",
+            "Description": "={{ $json.Description }}",
+            "Followers": "={{ $json.Followers }}",
+            "ChannelName": "={{ $json.ChannelName }}",
+            "PostType": "={{ $json.PostType }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "InstagramHandle",
+              "displayName": "InstagramHandle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ProfileURL",
+              "displayName": "ProfileURL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Followers",
+              "displayName": "Followers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ChannelName",
+              "displayName": "ChannelName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PostType",
+              "displayName": "PostType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "a9340e2b-65d8-4c6d-89b3-13d7cec61641",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jqVCL7bCq9hbr0Px",
+          "name": "Google Sheets account 363"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "248dbce2-0dd7-4a03-af8a-5312cff045d9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f00bba974abf03cb5183d4d65f8a9645a781b04770df6a7d08284fca87d50b3"
+  },
+  "id": "hgtLbI5iyQ8Lm6iCFOYT_",
+  "tags": []
+}
