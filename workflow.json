@@ -30,13 +30,12 @@
         -32
       ],
       "id": "faee7140-35a1-43a5-b4fa-69cfe4b0d4cb",
-      "name": "On form submission",
-      "webhookId": "36833008-8a90-47fa-9efa-be16cc994225"
+      "name": "On form submission"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?token=apify_api_pMjiExAcpmN6zIaeFX7xSEWubG9qF735NYVr",
+        "url": "https://api.apify.com/v2/acts/apify~google-search-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n    \"focusOnPaidAds\": false,\n    \"forceExactMatch\": false,\n    \"includeIcons\": false,\n    \"includeUnfilteredResults\": false,\n    \"maxPagesPerQuery\": 1,\n    \"maximumLeadsEnrichmentRecords\": 0,\n    \"mobileResults\": false,\n    \"perplexitySearch\": {\n        \"enablePerplexity\": false,\n        \"returnImages\": false,\n        \"returnRelatedQuestions\": false\n    },\n    \"queries\": \"Instagram.com + {{ $json['What are you looking for?'] }} {{ $json.Location }}\",\n    \"resultsPerPage\": 100,\n    \"saveHtml\": false,\n    \"saveHtmlToKeyValueStore\": true\n}",
@@ -69,17 +68,17 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1-1dvoYeg2IP2GYYw5bbyEQkk_M1N3vLKf-QGb3ymNHU",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "IG Lead Agent",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-1dvoYeg2IP2GYYw5bbyEQkk_M1N3vLKf-QGb3ymNHU/edit?usp=drivesdk"
+          "cachedResultUrl": ""
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-1dvoYeg2IP2GYYw5bbyEQkk_M1N3vLKf-QGb3ymNHU/edit#gid=0"
+          "cachedResultUrl": ""
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -170,16 +169,9 @@
         -32
       ],
       "id": "a9340e2b-65d8-4c6d-89b3-13d7cec61641",
-      "name": "Append row in sheet",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "jqVCL7bCq9hbr0Px",
-          "name": "Google Sheets account 363"
-        }
-      }
+      "name": "Append row in sheet"
     }
   ],
-  "pinData": {},
   "connections": {
     "On form submission": {
       "main": [
@@ -219,12 +211,5 @@
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": false
-  },
-  "versionId": "248dbce2-0dd7-4a03-af8a-5312cff045d9",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "5f00bba974abf03cb5183d4d65f8a9645a781b04770df6a7d08284fca87d50b3"
-  },
-  "id": "hgtLbI5iyQ8Lm6iCFOYT_",
-  "tags": []
+  }
 }
